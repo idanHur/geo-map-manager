@@ -1,0 +1,92 @@
+import { useCallback, useState } from 'react'
+import MapPanel from './components/MapPanel'
+import PolygonPanel from './components/PolygonPanel'
+import ObjectsPanel from './components/ObjectsPanel'
+import MapDataTable from './components/MapDataTable'
+import { useFeatures } from './hooks/useFeatures'
+import { symbolLabel } from './symbols/symbols'
+import type { Mode, ObjectDto, PolygonDto, Selection } from './types/geo'
+
+export default function App() {
+  const polygons = useFeatures<PolygonDto>('polygons')
+  const objects = useFeatures<ObjectDto>('objects')
+  const [mode, setMode] = useState<Mode>('idle')
+  const [selection, setSelection] = useState<Selection>(null)
+  const [symbol, setSymbol] = useState('marker')
+
+  const toggleMode = (m: Mode) => {
+    setSelection(null)
+    setMode((cur) => (cur === m ? 'idle' : m))
+  }
+
+  const onPolygonDrawn = useCallback((ring: number[][][]) => {
+    polygons.addDraft({
+      type: 'Feature',
+      geometry: { type: 'Polygon', coordinates: ring },
+      properties: { name: `Polygon ${polygons.items.length + 1}` },
+    })
+    setMode('idle')
+  }, [polygons])
+
+  const onMapClick = (lat: number, lon: number) => {
+    const n = objects.items.filter((o) => o.dto.properties.symbol === symbol).length + 1
+    objects.addDraft({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [lon, lat] },
+      properties: { name: `${symbolLabel(symbol)} ${n}`, symbol },
+    })
+    setMode('idle')
+  }
+
+  /** Deletes the selected item of this kind, or (after confirm) everything of that kind. */
+  const del = (kind: 'polygon' | 'object') => {
+    const feats = kind === 'polygon' ? polygons : objects
+    if (selection?.kind === kind) {
+      void feats.remove(selection.key)
+      setSelection(null)
+    } else if (window.confirm(`Delete ALL ${kind}s? This also removes them from the database.`)) {
+      void feats.removeAll()
+    }
+  }
+  const deleteLabel = (kind: 'polygon' | 'object') => (selection?.kind === kind ? 'Delete' : 'Delete all')
+
+  const error = polygons.error ?? objects.error
+
+  return (
+    <div className="layout">
+      <div className="map-wrap">
+        <MapPanel
+          polygons={polygons.items}
+          objects={objects.items}
+          mode={mode}
+          selection={selection}
+          onSelect={setSelection}
+          onPolygonDrawn={onPolygonDrawn}
+          onMapClick={onMapClick}
+        />
+      </div>
+      <aside className="side">
+        {error && <div className="error">{error}</div>}
+        <PolygonPanel
+          drawing={mode === 'drawPolygon'}
+          hasDrafts={polygons.items.some((i) => !i.saved)}
+          deleteLabel={deleteLabel('polygon')}
+          onAdd={() => toggleMode('drawPolygon')}
+          onSave={() => void polygons.save()}
+          onDelete={() => del('polygon')}
+        />
+        <ObjectsPanel
+          placing={mode === 'placeObject'}
+          hasDrafts={objects.items.some((i) => !i.saved)}
+          symbol={symbol}
+          deleteLabel={deleteLabel('object')}
+          onSymbolChange={setSymbol}
+          onAdd={() => toggleMode('placeObject')}
+          onSave={() => void objects.save()}
+          onDelete={() => del('object')}
+        />
+        <MapDataTable objects={objects.items} />
+      </aside>
+    </div>
+  )
+}
