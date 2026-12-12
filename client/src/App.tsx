@@ -90,7 +90,7 @@ export default function App() {
           onSave={() => void objects.save()}
           onDelete={() => del('object')}
         />
-        <MapDataTable objects={objects.items} />
+        <MapDataTable objects={objects.items} selection={selection} onSelect={setSelection} />
       </aside>
     </div>
   )

@@ -42,6 +42,21 @@ function PolygonDrawer({ active, onDrawn }: { active: boolean; onDrawn: (ring: n
   return null
 }
 
+/** Pans the map to the selected object if it is off-screen (e.g. selected from the table). */
+function PanToSelection({ selection, objects }: { selection: Selection; objects: Item<ObjectDto>[] }) {
+  const map = useMap()
+  useEffect(() => {
+    if (selection?.kind !== 'object') return
+    const o = objects.find((i) => i.key === selection.key)
+    if (!o) return
+    const pos = L.latLng(o.dto.geometry.coordinates[1], o.dto.geometry.coordinates[0])
+    if (!map.getBounds().contains(pos)) map.panTo(pos)
+    // only when the selection changes, not on every objects update
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selection, map])
+  return null
+}
+
 /** Reports map clicks (placing objects, clearing selection) while not drawing. */
 function ClickHandler({ mode, onClick, onBackgroundClick }: {
   mode: Mode
@@ -67,6 +82,7 @@ export default function MapPanel({ polygons, objects, mode, selection, onSelect,
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
       <PolygonDrawer active={mode === 'drawPolygon'} onDrawn={onPolygonDrawn} />
+      <PanToSelection selection={selection} objects={objects} />
       <ClickHandler mode={mode} onClick={onMapClick} onBackgroundClick={() => onSelect(null)} />
 
       {polygons.map((p) => (
