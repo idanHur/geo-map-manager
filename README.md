@@ -14,6 +14,8 @@ cd server/GeoMapManager.Api && dotnet run   # API on http://localhost:5000 (Swag
 cd client && npm install && npm run dev     # UI on http://localhost:5173
 ```
 
+Server tests: `cd server/GeoMapManager.Api.Tests && dotnet test` (service validation, no MongoDB needed).
+
 ## Usage
 
 - **Polygon → Add**: click the map to add vertices, click the first point to close. Drafts are orange/dashed.
