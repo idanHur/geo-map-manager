@@ -7,6 +7,7 @@ import Toasts from './components/Toasts'
 import { useFeatures } from './hooks/useFeatures'
 import { useToasts } from './hooks/useToasts'
 import { symbolLabel } from './symbols/symbols'
+import { nextName } from './utils/names'
 import type { Mode, ObjectDto, PolygonDto, Selection } from './types/geo'
 
 export default function App() {
@@ -26,17 +27,17 @@ export default function App() {
     polygons.addDraft({
       type: 'Feature',
       geometry: { type: 'Polygon', coordinates: ring },
-      properties: { name: `Polygon ${polygons.items.length + 1}` },
+      properties: { name: nextName('Polygon', polygons.items.map((i) => i.dto.properties.name)) },
     })
     setMode('idle')
   }, [polygons])
 
   const onMapClick = (lat: number, lon: number) => {
-    const n = objects.items.filter((o) => o.dto.properties.symbol === symbol).length + 1
+    const name = nextName(symbolLabel(symbol), objects.items.map((i) => i.dto.properties.name))
     objects.addDraft({
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [lon, lat] },
-      properties: { name: `${symbolLabel(symbol)} ${n}`, symbol },
+      properties: { name, symbol },
     })
     setMode('idle')
   }

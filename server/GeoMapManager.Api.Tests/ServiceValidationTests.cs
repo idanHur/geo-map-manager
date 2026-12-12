@@ -60,6 +60,16 @@ public class PolygonServiceTests
             new PolygonService(new FakeRepository<PolygonDocument>()).CreateAsync([Polygon(Triangle, "Point")]));
     }
 
+    [Theory]
+    [InlineData(181.0, 32.0)]   // longitude out of range
+    [InlineData(35.0, 91.0)]    // latitude out of range
+    public async Task Create_OutOfRangeVertex_Throws(double lon, double lat)
+    {
+        double[][][] ring = [[[34, 32], [lon, lat], [35, 33], [34, 32]]];
+        await Assert.ThrowsAsync<ValidationException>(() =>
+            new PolygonService(new FakeRepository<PolygonDocument>()).CreateAsync([Polygon(ring)]));
+    }
+
     [Fact]
     public async Task Create_InvalidItem_StoresNothing()
     {

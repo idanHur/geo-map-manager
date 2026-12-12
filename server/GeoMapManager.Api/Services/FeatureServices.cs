@@ -17,6 +17,11 @@ public interface IFeatureService<TDto>
 /// <summary>Thrown for invalid client input; mapped to HTTP 400.</summary>
 public class ValidationException(string message) : Exception(message);
 
+internal static class Coordinates
+{
+    public static bool InRange(double lon, double lat) => Math.Abs(lon) <= 180 && Math.Abs(lat) <= 90;
+}
+
 public class PolygonService(IFeatureRepository<PolygonDocument> repo) : IFeatureService<PolygonDto>
 {
     public async Task<List<PolygonDto>> GetAllAsync() => (await repo.GetAllAsync()).Select(ToDto).ToList();
@@ -29,6 +34,8 @@ public class PolygonService(IFeatureRepository<PolygonDocument> repo) : IFeature
             if (p.Geometry.Type != "Polygon" || ring.Length != 1 || ring[0].Length < 4 ||
                 ring[0].Any(c => c.Length != 2) || !ring[0][0].SequenceEqual(ring[0][^1]))
                 throw new ValidationException("Polygon must be a closed ring of at least 3 [lon, lat] vertices.");
+            if (!ring[0].All(c => Coordinates.InRange(c[0], c[1])))
+                throw new ValidationException("Polygon vertices must have valid [lon, lat] values.");
         }
 
         var docs = items.Select(p => new PolygonDocument
@@ -59,7 +66,7 @@ public class ObjectService(IFeatureRepository<ObjectDocument> repo) : IFeatureSe
         foreach (var o in items)
         {
             var c = o.Geometry.Coordinates;
-            if (o.Geometry.Type != "Point" || c.Length != 2 || Math.Abs(c[0]) > 180 || Math.Abs(c[1]) > 90)
+            if (o.Geometry.Type != "Point" || c.Length != 2 || !Coordinates.InRange(c[0], c[1]))
                 throw new ValidationException("Object must be a Point with valid [lon, lat].");
         }
 
