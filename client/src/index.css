@@ -18,7 +18,10 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .row select { flex: 1; padding: 4px; }
 .hint { margin: 8px 0 0; font-size: .85rem; color: #555; }
-.error { background: #fde2e2; color: #900; padding: 8px 16px; font-size: .85rem; }
+.toasts { position: fixed; right: 360px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 1000; }
+.toast { padding: 8px 14px; border-radius: 8px; color: #fff; font-size: .9rem; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.toast.success { background: #2e7d32; }
+.toast.error { background: #c0392b; }
 table { width: 100%; border-collapse: collapse; }
 th, td { border: 1px solid #222; padding: 4px 6px; text-align: left; font-size: .85rem; }
 td.empty { text-align: center; color: #777; }

@@ -3,13 +3,16 @@ import MapPanel from './components/MapPanel'
 import PolygonPanel from './components/PolygonPanel'
 import ObjectsPanel from './components/ObjectsPanel'
 import MapDataTable from './components/MapDataTable'
+import Toasts from './components/Toasts'
 import { useFeatures } from './hooks/useFeatures'
+import { useToasts } from './hooks/useToasts'
 import { symbolLabel } from './symbols/symbols'
 import type { Mode, ObjectDto, PolygonDto, Selection } from './types/geo'
 
 export default function App() {
-  const polygons = useFeatures<PolygonDto>('polygons')
-  const objects = useFeatures<ObjectDto>('objects')
+  const { toasts, notify } = useToasts()
+  const polygons = useFeatures<PolygonDto>('polygons', notify)
+  const objects = useFeatures<ObjectDto>('objects', notify)
   const [mode, setMode] = useState<Mode>('idle')
   const [selection, setSelection] = useState<Selection>(null)
   const [symbol, setSymbol] = useState('marker')
@@ -55,8 +58,6 @@ export default function App() {
     return list.find((i) => i.key === selection.key)?.dto.properties.name ?? null
   }
 
-  const error = polygons.error ?? objects.error
-
   return (
     <div className="layout">
       <div className="map-wrap">
@@ -71,7 +72,6 @@ export default function App() {
         />
       </div>
       <aside className="side">
-        {error && <div className="error">{error}</div>}
         <PolygonPanel
           drawing={mode === 'drawPolygon'}
           draftCount={polygons.items.filter((i) => !i.saved).length}
@@ -92,6 +92,7 @@ export default function App() {
         />
         <MapDataTable objects={objects.items} selection={selection} onSelect={setSelection} />
       </aside>
+      <Toasts toasts={toasts} />
     </div>
   )
 }

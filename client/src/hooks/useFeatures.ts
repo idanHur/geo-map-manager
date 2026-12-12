@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Item } from '../types/geo'
 import { featuresApi } from '../api/features'
+import type { Notify } from './useToasts'
 
 type Dto = { id?: string }
 
@@ -8,20 +9,18 @@ type Dto = { id?: string }
  * Manages a list of features: saved ones from the server plus local drafts.
  * Drafts only reach the server (and MongoDB) when `save` is called.
  */
-export function useFeatures<T extends Dto>(resource: string) {
+export function useFeatures<T extends Dto>(resource: string, notify: Notify) {
   const api = useRef(featuresApi<T>(resource)).current
   const draftCounter = useRef(0)
   const [items, setItems] = useState<Item<T>[]>([])
-  const [error, setError] = useState<string | null>(null)
 
   const run = useCallback(async (fn: () => Promise<void>) => {
     try {
-      setError(null)
       await fn()
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      notify(e instanceof Error ? e.message : String(e), 'error')
     }
-  }, [])
+  }, [notify])
 
   useEffect(() => {
     void run(async () => {
@@ -47,8 +46,9 @@ export function useFeatures<T extends Dto>(resource: string) {
           ...prev.filter((i) => i.saved),
           ...created.map((dto) => ({ key: dto.id!, saved: true, dto })),
         ])
+        notify(`Saved ${created.length} ${resource}`)
       }),
-    [api, items, run],
+    [api, items, run, notify, resource],
   )
 
   /** Removes one item (server call only if it was saved). */
@@ -58,8 +58,9 @@ export function useFeatures<T extends Dto>(resource: string) {
         const item = items.find((i) => i.key === key)
         if (item?.saved) await api.remove(key)
         setItems((prev) => prev.filter((i) => i.key !== key))
+        notify(`Deleted 1 ${resource.replace(/s$/, '')}`)
       }),
-    [api, items, run],
+    [api, items, run, notify, resource],
   )
 
   const removeAll = useCallback(
@@ -67,9 +68,10 @@ export function useFeatures<T extends Dto>(resource: string) {
       run(async () => {
         await api.removeAll()
         setItems([])
+        notify(`Deleted all ${resource}`)
       }),
-    [api, run],
+    [api, run, notify, resource],
   )
 
-  return { items, error, addDraft, save, remove, removeAll }
+  return { items, addDraft, save, remove, removeAll }
 }
