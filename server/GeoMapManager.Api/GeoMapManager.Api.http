@@ -1,0 +1,6 @@
+@GeoMapManager.Api_HostAddress = http://localhost:5019
+
+GET {{GeoMapManager.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
