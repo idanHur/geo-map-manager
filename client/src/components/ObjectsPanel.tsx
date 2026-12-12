@@ -27,7 +27,7 @@ export default function ObjectsPanel({ placing, draftCount, symbol, selectedName
             className={`symbol-option${key === symbol ? ' chosen' : ''}`}
             onClick={() => onSymbolChange(key)}
           >
-            <SymbolIcon symbol={key} size={28} />
+            <SymbolIcon symbol={key} size={24} />
             <span>{sym.label}</span>
           </button>
         ))}

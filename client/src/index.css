@@ -15,8 +15,8 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .buttons button.active { background: #ffe9cc; border-color: #e67e22; color: #222; }
 .badge { background: #fff; color: #1c5fb0; border-radius: 999px; min-width: 18px; padding: 0 5px; font-size: .75rem; line-height: 18px; }
 .name { display: inline-flex; align-items: center; gap: 6px; }
-.symbols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-.symbol-option { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; font-size: .72rem; border: 2px solid #ccc; border-radius: 8px; background: #fff; cursor: pointer; }
+.symbols { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.symbol-option { display: flex; align-items: center; gap: 10px; padding: 4px 10px; font-size: .9rem; text-align: left; border: 2px solid #ccc; border-radius: 8px; background: #fff; cursor: pointer; }
 .symbol-option:hover { border-color: #888; }
 .symbol-option.chosen { border-color: #2a7de1; background: #eaf3ff; font-weight: 600; }
 .hint { margin: 8px 0 0; font-size: .85rem; color: #555; }
