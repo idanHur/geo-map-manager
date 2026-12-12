@@ -26,6 +26,7 @@ function PolygonDrawer({ active, onDrawn }: { active: boolean; onDrawn: (ring: n
     if (!active) return
     const drawer = new L.Draw.Polygon(map as unknown as L.DrawMap, {
       showArea: false, // avoids a known leaflet-draw bug
+      allowIntersection: false, // MongoDB rejects polygons whose edges cross
       shapeOptions: { color: '#e67e22' },
     })
     const handler = (e: L.LeafletEvent) => {

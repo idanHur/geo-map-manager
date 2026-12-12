@@ -1,4 +1,5 @@
 using GeoMapManager.Api.Models;
+using GeoMapManager.Api.Services;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -15,6 +16,9 @@ public interface IFeatureRepository<T> where T : IFeatureDocument
 /// <summary>MongoDB access for one collection of GeoJSON features.</summary>
 public class FeatureRepository<T> : IFeatureRepository<T> where T : IFeatureDocument
 {
+    /// <summary>MongoDB "Can't extract geo keys": the 2dsphere index rejected the geometry.</summary>
+    private const int InvalidGeometryCode = 16755;
+
     private readonly IMongoCollection<T> _collection;
 
     public FeatureRepository(IMongoCollection<T> collection)
@@ -29,7 +33,17 @@ public class FeatureRepository<T> : IFeatureRepository<T> where T : IFeatureDocu
 
     public async Task<List<T>> InsertManyAsync(List<T> items)
     {
-        if (items.Count > 0) await _collection.InsertManyAsync(items); // driver fills in Ids
+        if (items.Count == 0) return items;
+        try
+        {
+            await _collection.InsertManyAsync(items); // driver fills in Ids
+        }
+        catch (MongoBulkWriteException<T> ex) when (ex.WriteErrors.Any(e => e.Code == InvalidGeometryCode))
+        {
+            // Items before the invalid one are already stored: remove them so a save is all-or-nothing.
+            await _collection.DeleteManyAsync(Builders<T>.Filter.In(x => x.Id, items.Select(i => i.Id)));
+            throw new ValidationException("Invalid shape: polygon edges must not cross each other.");
+        }
         return items;
     }
 

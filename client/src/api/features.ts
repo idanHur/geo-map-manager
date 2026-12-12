@@ -5,7 +5,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { 'Content-Type': 'application/json' },
     ...init,
   })
-  if (!res.ok) throw new Error(`${init?.method ?? 'GET'} ${path} failed (${res.status})`)
+  if (!res.ok) {
+    // The API explains rejected input as { error }.
+    const body = await res.json().catch(() => null)
+    throw new Error(body?.error ?? `${init?.method ?? 'GET'} ${path} failed (${res.status})`)
+  }
   return res.status === 204 ? (undefined as T) : res.json()
 }
 
