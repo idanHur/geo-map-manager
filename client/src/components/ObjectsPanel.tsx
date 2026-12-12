@@ -17,15 +17,21 @@ export default function ObjectsPanel({ placing, draftCount, symbol, selectedName
   return (
     <section className="panel">
       <h2>Objects</h2>
-      <label className="row">
-        Symbol
-        <SymbolIcon symbol={symbol} size={26} />
-        <select value={symbol} onChange={(e) => onSymbolChange(e.target.value)}>
-          {Object.entries(SYMBOLS).map(([key, s]) => (
-            <option key={key} value={key}>{s.label}</option>
-          ))}
-        </select>
-      </label>
+      <div className="symbols" role="radiogroup" aria-label="Symbol">
+        {Object.entries(SYMBOLS).map(([key, sym]) => (
+          <button
+            key={key}
+            type="button"
+            role="radio"
+            aria-checked={key === symbol}
+            className={`symbol-option${key === symbol ? ' chosen' : ''}`}
+            onClick={() => onSymbolChange(key)}
+          >
+            <SymbolIcon symbol={key} size={28} />
+            <span>{sym.label}</span>
+          </button>
+        ))}
+      </div>
       <div className="buttons">
         <button onClick={onAdd} className={placing ? 'active' : ''}>{placing ? 'Cancel' : 'Add'}</button>
         <button onClick={onSave} disabled={draftCount === 0} className="primary">

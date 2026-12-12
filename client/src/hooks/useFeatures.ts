@@ -46,7 +46,8 @@ export function useFeatures<T extends Dto>(resource: string, notify: Notify) {
           ...prev.filter((i) => i.saved),
           ...created.map((dto) => ({ key: dto.id!, saved: true, dto })),
         ])
-        notify(`Saved ${created.length} ${resource}`)
+        const noun = created.length === 1 ? resource.replace(/s$/, '') : resource
+        notify(`Saved ${created.length} ${noun}`)
       }),
     [api, items, run, notify, resource],
   )
