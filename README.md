@@ -6,7 +6,15 @@ Client/server app for managing polygons and objects (markers / custom symbols) o
 - **Server** – ASP.NET Core 8 Web API (Controller → Service → Repository)
 - **Database** – MongoDB, features stored as GeoJSON (2dsphere index on `geometry`)
 
-## Run
+## Run with Docker
+
+```bash
+docker compose up -d --build   # MongoDB + API + client
+```
+
+Open http://localhost:8080. Stop with `docker compose down` (data is kept in a volume).
+
+## Run for development
 
 ```bash
 docker compose up -d mongo                  # MongoDB on :27017
