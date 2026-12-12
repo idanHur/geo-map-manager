@@ -1,5 +1,4 @@
-import { SYMBOLS } from '../symbols/symbols'
-import SymbolIcon from './SymbolIcon'
+import SymbolDropdown from './SymbolDropdown'
 
 interface Props {
   placing: boolean
@@ -17,21 +16,7 @@ export default function ObjectsPanel({ placing, draftCount, symbol, selectedName
   return (
     <section className="panel">
       <h2>Objects</h2>
-      <div className="symbols" role="radiogroup" aria-label="Symbol">
-        {Object.entries(SYMBOLS).map(([key, sym]) => (
-          <button
-            key={key}
-            type="button"
-            role="radio"
-            aria-checked={key === symbol}
-            className={`symbol-option${key === symbol ? ' chosen' : ''}`}
-            onClick={() => onSymbolChange(key)}
-          >
-            <SymbolIcon symbol={key} size={24} />
-            <span>{sym.label}</span>
-          </button>
-        ))}
-      </div>
+      <SymbolDropdown value={symbol} onChange={onSymbolChange} />
       <div className="buttons">
         <button onClick={onAdd} className={placing ? 'active' : ''}>{placing ? 'Cancel' : 'Add'}</button>
         <button onClick={onSave} disabled={draftCount === 0} className="primary">

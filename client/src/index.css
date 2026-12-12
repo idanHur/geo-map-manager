@@ -15,10 +15,13 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .buttons button.active { background: #ffe9cc; border-color: #e67e22; color: #222; }
 .badge { background: #fff; color: #1c5fb0; border-radius: 999px; min-width: 18px; padding: 0 5px; font-size: .75rem; line-height: 18px; }
 .name { display: inline-flex; align-items: center; gap: 6px; }
-.symbols { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-.symbol-option { display: flex; align-items: center; gap: 10px; padding: 4px 10px; font-size: .9rem; text-align: left; border: 2px solid #ccc; border-radius: 8px; background: #fff; cursor: pointer; }
-.symbol-option:hover { border-color: #888; }
-.symbol-option.chosen { border-color: #2a7de1; background: #eaf3ff; font-weight: 600; }
+.dropdown { position: relative; margin-bottom: 10px; }
+.dropdown-toggle { width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 2px solid #222; border-radius: 8px; background: #fff; cursor: pointer; font-size: .95rem; }
+.dropdown-toggle .grow { flex: 1; text-align: left; }
+.dropdown-list { position: absolute; z-index: 1100; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none; background: #fff; border: 2px solid #222; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+.dropdown-list li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.dropdown-list li:hover { background: #f0f6ff; }
+.dropdown-list li.chosen { background: #eaf3ff; font-weight: 600; }
 .hint { margin: 8px 0 0; font-size: .85rem; color: #555; }
 .toasts { position: fixed; right: 360px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 1000; }
 .toast { padding: 8px 14px; border-radius: 8px; color: #fff; font-size: .9rem; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
