@@ -48,7 +48,12 @@ export default function App() {
       void feats.removeAll()
     }
   }
-  const deleteLabel = (kind: 'polygon' | 'object') => (selection?.kind === kind ? 'Delete' : 'Delete all')
+  /** Name of the selected item of this kind, or null. */
+  const selectedName = (kind: 'polygon' | 'object') => {
+    if (selection?.kind !== kind) return null
+    const list = kind === 'polygon' ? polygons.items : objects.items
+    return list.find((i) => i.key === selection.key)?.dto.properties.name ?? null
+  }
 
   const error = polygons.error ?? objects.error
 
@@ -70,7 +75,7 @@ export default function App() {
         <PolygonPanel
           drawing={mode === 'drawPolygon'}
           hasDrafts={polygons.items.some((i) => !i.saved)}
-          deleteLabel={deleteLabel('polygon')}
+          selectedName={selectedName('polygon')}
           onAdd={() => toggleMode('drawPolygon')}
           onSave={() => void polygons.save()}
           onDelete={() => del('polygon')}
@@ -79,7 +84,7 @@ export default function App() {
           placing={mode === 'placeObject'}
           hasDrafts={objects.items.some((i) => !i.saved)}
           symbol={symbol}
-          deleteLabel={deleteLabel('object')}
+          selectedName={selectedName('object')}
           onSymbolChange={setSymbol}
           onAdd={() => toggleMode('placeObject')}
           onSave={() => void objects.save()}
