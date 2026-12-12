@@ -1,3 +1,4 @@
+import SymbolIcon from './SymbolIcon'
 import type { Item, ObjectDto, Selection } from '../types/geo'
 
 interface Props {
@@ -25,7 +26,7 @@ export default function MapDataTable({ objects, selection, onSelect }: Props) {
                 className={selected ? 'selected' : ''}
                 onClick={() => onSelect(selected ? null : { kind: 'object', key: o.key })}
               >
-                <td>{o.dto.properties.name}</td>
+                <td><span className="name"><SymbolIcon symbol={o.dto.properties.symbol} size={18} />{o.dto.properties.name}</span></td>
                 <td>{o.dto.geometry.coordinates[1].toFixed(5)}</td>
                 <td>{o.dto.geometry.coordinates[0].toFixed(5)}</td>
               </tr>

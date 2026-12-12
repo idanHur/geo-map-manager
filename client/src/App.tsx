@@ -74,7 +74,7 @@ export default function App() {
         {error && <div className="error">{error}</div>}
         <PolygonPanel
           drawing={mode === 'drawPolygon'}
-          hasDrafts={polygons.items.some((i) => !i.saved)}
+          draftCount={polygons.items.filter((i) => !i.saved).length}
           selectedName={selectedName('polygon')}
           onAdd={() => toggleMode('drawPolygon')}
           onSave={() => void polygons.save()}
@@ -82,7 +82,7 @@ export default function App() {
         />
         <ObjectsPanel
           placing={mode === 'placeObject'}
-          hasDrafts={objects.items.some((i) => !i.saved)}
+          draftCount={objects.items.filter((i) => !i.saved).length}
           symbol={symbol}
           selectedName={selectedName('object')}
           onSymbolChange={setSymbol}

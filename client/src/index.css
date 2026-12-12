@@ -7,9 +7,14 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .panel h2 { margin: 0 0 8px; font-size: 1.2rem; }
 .panel.data { flex: 1; overflow: auto; border-bottom: 0; }
 .buttons { display: flex; gap: 8px; }
-.buttons button { flex: 1; padding: 6px; border: 2px solid #222; border-radius: 8px; background: #fff; cursor: pointer; }
+.buttons button { flex: 1; padding: 7px; border: 2px solid #222; border-radius: 8px; background: #fff; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.buttons button:hover:not(:disabled) { filter: brightness(.95); }
+.buttons button.primary { background: #2a7de1; border-color: #1c5fb0; color: #fff; }
+.buttons button.danger { border-color: #c0392b; color: #c0392b; }
 .buttons button:disabled { opacity: .4; cursor: default; }
-.buttons button.active { background: #ffe9cc; }
+.buttons button.active { background: #ffe9cc; border-color: #e67e22; color: #222; }
+.badge { background: #fff; color: #1c5fb0; border-radius: 999px; min-width: 18px; padding: 0 5px; font-size: .75rem; line-height: 18px; }
+.name { display: inline-flex; align-items: center; gap: 6px; }
 .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .row select { flex: 1; padding: 4px; }
 .hint { margin: 8px 0 0; font-size: .85rem; color: #555; }
